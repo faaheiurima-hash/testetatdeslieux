@@ -1,0 +1,760 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+.app{max-width:390px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--color-background-tertiary);border-radius:20px;border:0.5px solid var(--color-border-secondary);overflow:hidden;min-height:600px}
+.scr{display:none}.scr.on{display:flex;flex-direction:column;min-height:600px}
+
+.tb{background:var(--color-background-primary);padding:16px 18px 0;flex-shrink:0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.tb-main{display:flex;align-items:flex-start;justify-content:space-between;padding-bottom:14px}
+.tb-notabs{padding-bottom:16px;border-bottom:none}
+.tb-big{font-size:20px;font-weight:500;letter-spacing:-0.3px;color:var(--color-text-primary)}
+.tb-date{font-size:12px;color:var(--color-text-tertiary);margin-top:3px}
+.tb-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.tb-sub{font-size:12px;color:var(--color-text-tertiary);margin-top:2px}
+.tb-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.back-btn{width:32px;height:32px;border-radius:50%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.pill{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;border:0.5px solid}
+.pill-amber{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+.pill-teal{background:#E1F5EE;color:#085041;border-color:#5DCAA5}
+.pill-purple{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC}
+.pill-gray{background:var(--color-background-secondary);color:var(--color-text-tertiary);border-color:var(--color-border-secondary)}
+.pill-red{background:#FAECE7;color:#712B13;border-color:#F0997B}
+.deco-link{font-size:13px;color:var(--color-text-tertiary);cursor:pointer}
+
+.tabs{display:flex}
+.tab{flex:1;padding:12px 0 10px;text-align:center;font-size:13px;color:var(--color-text-tertiary);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;position:relative}
+.tab.on{color:#085041;font-weight:500;border-bottom-color:#1D9E75}
+.tab-alert{position:absolute;top:10px;right:calc(50% - 22px);width:5px;height:5px;border-radius:50%;background:#E24B4A}
+
+.body{flex:1;overflow-y:auto;padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px}
+
+/* UNIFIED CARD BLOCK */
+.block{background:var(--color-background-primary);border-radius:16px;border:0.5px solid var(--color-border-tertiary);overflow:hidden}
+.bh{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.bh-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.07em}
+.bh-btn{font-size:12px;font-weight:500;color:var(--color-text-info);cursor:pointer}
+.bh-btn-add{background:#1D9E75;color:#E1F5EE;padding:4px 12px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer}
+
+/* STATS — 2x2 inside a block */
+.stats-4{display:grid;grid-template-columns:1fr 1fr}
+.s4-cell{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary);border-right:0.5px solid var(--color-border-tertiary)}
+.s4-cell:nth-child(even){border-right:none}
+.s4-cell:nth-last-child(-n+2){border-bottom:none}
+.s4-num{font-size:28px;font-weight:500;letter-spacing:-0.8px;line-height:1}
+.s4-lbl{font-size:11px;color:var(--color-text-tertiary);margin-top:4px}
+.s4-hint{font-size:11px;font-weight:500;margin-top:2px}
+.n0{color:var(--color-text-primary)}
+.nR{color:#A32D2D}.hR{color:#D85A30}
+.nG{color:#085041}.hG{color:#1D9E75}
+
+/* STAY ROWS — all same indent */
+.srow{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer;transition:background .1s;display:flex;flex-direction:column;gap:0}
+.srow:last-child{border-bottom:none}
+.srow:hover{background:var(--color-background-secondary)}
+.srow-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}
+.srow-name{font-size:15px;font-weight:500;color:var(--color-text-primary);flex:1}
+.srow-who{font-size:12px;color:var(--color-text-tertiary)}
+.srow-mid{display:flex;align-items:center;gap:6px;margin-top:4px}
+.srow-dates{font-size:12px;color:var(--color-text-secondary)}
+.dsep{width:3px;height:3px;border-radius:50%;background:var(--color-border-secondary);flex-shrink:0}
+.srow-occ{font-size:12px;color:var(--color-text-tertiary)}
+.srow-tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.stag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:500}
+.stag-r{background:#FAEEDA;color:#633806}.stag-i{background:#FAECE7;color:#712B13}
+.stag-dot{width:4px;height:4px;border-radius:50%}
+.stag-r .stag-dot{background:#BA7517}.stag-i .stag-dot{background:#993C1D}
+
+/* ACTIONS GRID — uniform cells */
+.act-grid{display:grid;grid-template-columns:1fr 1fr}
+.act-cell{padding:14px 16px;cursor:pointer;transition:background .1s;border-bottom:0.5px solid var(--color-border-tertiary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;gap:8px}
+.act-cell:nth-child(even){border-right:none}
+.act-cell:nth-last-child(-n+2){border-bottom:none}
+.act-cell:hover{background:var(--color-background-secondary)}
+.act-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.ai-teal{background:#E1F5EE}.ai-purple{background:#EEEDFE}.ai-gray{background:var(--color-background-secondary)}
+.act-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.act-sub{font-size:11px;color:var(--color-text-tertiary)}
+
+/* INFO GRID */
+.info-4{display:grid;grid-template-columns:1fr 1fr}
+.i4c{padding:11px 16px;border-bottom:0.5px solid var(--color-border-tertiary);border-right:0.5px solid var(--color-border-tertiary)}
+.i4c:nth-child(even){border-right:none}
+.i4c:nth-last-child(-n+2){border-bottom:none}
+.i4c-lbl{font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px}
+.i4c-val{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+
+/* VERTICAL TIMELINE */
+.tl{display:flex;flex-direction:column}
+.tl-item{display:flex;gap:12px;padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary);position:relative}
+.tl-item:last-child{border-bottom:none}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tl-dot-teal{background:#E1F5EE}.tl-dot-amber{background:#FAEEDA}.tl-dot-red{background:#FAECE7}.tl-dot-gray{background:var(--color-background-secondary)}
+.tl-line{width:1.5px;flex:1;background:var(--color-border-tertiary);margin:4px auto 0}
+.tl-item:last-child .tl-line{display:none}
+.tl-right{flex:1;padding-top:4px}
+.tl-step-lbl{font-size:10px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.tl-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px;line-height:1.3}
+.tl-meta{font-size:12px;color:var(--color-text-tertiary);line-height:1.5;margin-bottom:6px}
+.tl-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.chip{padding:3px 9px;border-radius:6px;font-size:11px;font-weight:500}
+.chip-teal{background:#E1F5EE;color:#085041}
+.chip-amber{background:#FAEEDA;color:#633806}
+.chip-red{background:#FAECE7;color:#712B13}
+.chip-gray{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.tl-expand-btn{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-tertiary);cursor:pointer;padding:5px 9px;background:var(--color-background-secondary);border-radius:6px;border:0.5px solid var(--color-border-tertiary);transition:background .1s}
+.tl-expand-btn:hover{background:var(--color-background-primary)}
+.tl-expand-body{display:none;margin-top:8px;background:var(--color-background-secondary);border-radius:8px;padding:9px 11px;border:0.5px solid var(--color-border-tertiary)}
+.tl-expand-row{display:flex;justify-content:space-between;padding:3px 0;font-size:11px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.tl-expand-row:last-child{border-bottom:none}
+.tl-expand-key{color:var(--color-text-tertiary)}.tl-expand-val{color:var(--color-text-secondary);font-family:monospace;font-size:10px}
+
+/* USER ROWS */
+.urow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.urow:last-child{border-bottom:none}
+.uav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.uav-teal{background:#E1F5EE;color:#085041}
+.uav-purple{background:#EEEDFE;color:#3C3489}
+.uav-gray{background:var(--color-background-secondary);color:var(--color-text-tertiary)}
+.uname{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.uid{font-size:11px;color:var(--color-text-tertiary);font-family:monospace;margin-top:1px}
+.uright{margin-left:auto;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.ubtn{padding:5px 10px;border-radius:8px;border:0.5px solid var(--color-border-secondary);font-size:11px;color:var(--color-text-secondary);cursor:pointer;background:var(--color-background-secondary);white-space:nowrap}
+.ubtn-green{background:#E1F5EE;color:#085041;border-color:#9FE1CB}
+.udot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.udot-on{background:#1D9E75}.udot-off{background:#B4B2A9}
+
+/* AUDIT */
+.arow{display:flex;gap:10px;padding:11px 16px;border-bottom:0.5px solid var(--color-border-tertiary);align-items:flex-start}
+.arow:last-child{border-bottom:none}
+.atime{font-size:11px;color:var(--color-text-tertiary);font-family:monospace;white-space:nowrap;min-width:36px;padding-top:2px}
+.adot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.aaction{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.ameta{font-size:11px;color:var(--color-text-tertiary);margin-top:2px;line-height:1.4}
+
+/* CHECKLIST */
+.zone-tabs{display:flex;gap:6px;padding:10px 16px 8px;overflow-x:auto;flex-shrink:0;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.ztab{padding:6px 12px;border-radius:20px;font-size:12px;border:0.5px solid var(--color-border-secondary);white-space:nowrap;cursor:pointer;color:var(--color-text-secondary);background:var(--color-background-secondary);transition:all .15s;flex-shrink:0;position:relative}
+.ztab.on{background:#E1F5EE;border-color:#0F6E56;color:#085041;font-weight:500}
+.ztab.done::after{content:'';position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:#1D9E75}
+.ztab.flag::after{content:'';position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:#E24B4A}
+.prog{padding:8px 16px 4px;flex-shrink:0}
+.prog-row{display:flex;justify-content:space-between;margin-bottom:5px}
+.prog-lbl{font-size:12px;color:var(--color-text-secondary)}
+.prog-val{font-size:12px;font-weight:500;color:#085041}
+.prog-bar{height:4px;background:var(--color-border-tertiary);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:#1D9E75;border-radius:2px;transition:width .3s}
+.z-lbl{font-size:14px;font-weight:500;color:var(--color-text-primary);padding:10px 16px 4px}
+.item-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:12px 14px;margin:0 16px 8px}
+.ic-name{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px}
+.rb-row{display:flex;gap:6px;margin-bottom:8px}
+.rb{flex:1;padding:8px 4px;border-radius:8px;border:0.5px solid var(--color-border-secondary);font-size:12px;text-align:center;cursor:pointer;color:var(--color-text-secondary);background:var(--color-background-secondary);transition:all .15s}
+.rb.ok{background:#E1F5EE;border-color:#1D9E75;color:#085041;font-weight:500}
+.rb.warn{background:#FAEEDA;border-color:#BA7517;color:#633806;font-weight:500}
+.rb.bad{background:#FAECE7;border-color:#D85A30;color:#712B13;font-weight:500}
+.ph-row{display:flex;gap:6px;flex-wrap:wrap}
+.ph{width:50px;height:50px;border-radius:8px;position:relative;overflow:hidden;flex-shrink:0}
+.ph-bg{position:absolute;inset:0;border-radius:8px}
+.ph-t{position:absolute;bottom:2px;left:3px;font-size:8px;color:white;background:rgba(0,0,0,.45);border-radius:3px;padding:1px 3px;font-family:monospace}
+.ph-add{width:50px;height:50px;border-radius:8px;border:0.5px dashed var(--color-border-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--color-background-secondary);flex-shrink:0}
+.save-row{display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 0;flex-shrink:0}
+.save-dot{width:5px;height:5px;border-radius:50%;background:#1D9E75}
+.save-txt{font-size:11px;color:var(--color-text-tertiary)}
+.nav-bot{display:flex;gap:8px;padding:10px 16px 16px;flex-shrink:0;border-top:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.btn-s{flex:1;padding:12px;border:0.5px solid var(--color-border-secondary);border-radius:12px;font-size:13px;font-weight:500;color:var(--color-text-secondary);background:var(--color-background-primary);cursor:pointer}
+.btn-p{flex:2;padding:12px;border:none;border-radius:12px;font-size:13px;font-weight:500;color:#E1F5EE;background:#1D9E75;cursor:pointer}
+.btn-p:disabled{opacity:.35;cursor:default}
+.btn-d{flex:2;padding:12px;border:none;border-radius:12px;font-size:13px;font-weight:500;color:#E1F5EE;background:#D85A30;cursor:pointer}
+
+/* CMP */
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px}
+.cmp-lbl{font-size:10px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.cmp-ph{border-radius:8px;height:80px;position:relative;overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.cmp-bg{position:absolute;inset:0;border-radius:8px}
+.cmp-t{position:absolute;bottom:3px;left:4px;background:rgba(0,0,0,.45);border-radius:3px;padding:1px 4px;font-size:9px;color:white;font-family:monospace}
+.cmp-empty{border-radius:8px;height:80px;border:0.5px dashed var(--color-border-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--color-background-secondary);font-size:11px;color:var(--color-text-tertiary);flex-direction:column;gap:4px}
+.sig-grid{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.sbtn{padding:7px 12px;border-radius:8px;font-size:12px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.sbtn.s-ras{background:#E1F5EE;border-color:#1D9E75;color:#085041;font-weight:500}
+.sbtn.s-menage,.sbtn.s-odeur,.sbtn.s-technique{background:#FAEEDA;border-color:#EF9F27;color:#633806;font-weight:500}
+.sbtn.s-degrade,.sbtn.s-manquant{background:#FAECE7;border-color:#D85A30;color:#712B13;font-weight:500}
+
+/* VALIDATE */
+.chk-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:0 0 10px}
+.chk{width:20px;height:20px;border-radius:5px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s}
+.chk.on{background:#1D9E75;border-color:#0F6E56}
+.chk-lbl{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.legal-box{background:var(--color-background-secondary);border-radius:10px;padding:12px;border:0.5px solid var(--color-border-tertiary);max-height:88px;overflow-y:auto;margin-bottom:14px}
+.legal-txt{font-size:11px;color:var(--color-text-secondary);line-height:1.7}
+.name-inp{width:100%;padding:11px 13px;border:0.5px solid var(--color-border-secondary);border-radius:10px;font-size:14px;outline:none;font-family:inherit;color:var(--color-text-primary);background:var(--color-background-primary)}
+.btn-full{width:100%;padding:13px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;border:none;margin-bottom:8px}
+.bf-teal{background:#1D9E75;color:#E1F5EE}
+.bf-outline{background:var(--color-background-primary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary) !important}
+
+/* OTP */
+.otp-grid{display:flex;gap:8px;justify-content:center;padding:20px 16px 8px}
+.otp-c{width:46px;height:56px;border-radius:10px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);font-size:22px;font-weight:500;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text-primary)}
+.otp-c.filled{border-color:#1D9E75;background:#E1F5EE;color:#085041}
+.otp-c.active{border:1.5px solid #1D9E75}
+.otp-cursor{width:1.5px;height:28px;background:#1D9E75;animation:blink 1s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* SUCCESS */
+.suc-wrap{padding:40px 24px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.suc-icon{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.suc-teal{background:#E1F5EE}.suc-amber{background:#FAEEDA}
+.suc-title{font-size:20px;font-weight:500;margin-bottom:8px;color:var(--color-text-primary)}
+.suc-sub{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:20px}
+.proof-card{background:var(--color-background-secondary);border-radius:10px;padding:10px 12px;border:0.5px solid var(--color-border-tertiary);width:100%;text-align:left;margin-bottom:14px}
+.proof-title{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.proof-row{display:flex;justify-content:space-between;padding:3px 0;font-size:11px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.proof-row:last-child{border-bottom:none}
+.proof-key{color:var(--color-text-tertiary)}.proof-val{color:var(--color-text-secondary);font-family:monospace}
+
+/* BANNER */
+.banner{border-radius:12px;padding:11px 13px;display:flex;gap:9px;align-items:flex-start}
+.ban-teal{background:#E1F5EE;border:0.5px solid #9FE1CB}
+.ban-amber{background:#FAEEDA;border:0.5px solid #FAC775}
+.ban-red{background:#FAECE7;border:0.5px solid #F0997B}
+.ban-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.ban-teal .ban-title{color:#085041}.ban-amber .ban-title{color:#633806}.ban-red .ban-title{color:#712B13}
+.ban-sub{font-size:12px;line-height:1.5}
+.ban-teal .ban-sub{color:#0F6E56}.ban-amber .ban-sub{color:#854F0B}.ban-red .ban-sub{color:#993C1D}
+
+/* LOGIN */
+.login-wrap{padding:40px 24px 28px}
+.logo-mark{width:52px;height:52px;background:#E1F5EE;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.login-title{font-size:20px;font-weight:500;text-align:center;margin-bottom:4px;color:var(--color-text-primary)}
+.login-sub{font-size:13px;color:var(--color-text-tertiary);text-align:center;margin-bottom:28px}
+.fld{margin-bottom:12px}
+.fld label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:5px}
+.fld input{width:100%;padding:11px 14px;border:0.5px solid var(--color-border-secondary);border-radius:10px;font-size:15px;color:var(--color-text-primary);background:var(--color-background-primary);outline:none;font-family:inherit}
+.fld input:focus{border-color:#1D9E75}
+.login-btn{width:100%;padding:14px;background:#1D9E75;color:#E1F5EE;border:none;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;margin-top:6px}
+.ql{margin-top:20px;background:var(--color-background-secondary);border-radius:12px;padding:12px}
+.ql-title{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.ql-btn{width:100%;padding:10px 12px;border-radius:8px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);cursor:pointer;margin-bottom:6px;display:flex;align-items:center;gap:10px;transition:background .1s}
+.ql-btn:last-child{margin-bottom:0}
+.ql-btn:hover{background:var(--color-background-tertiary)}
+.ql-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ql-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.ql-role{font-size:11px;color:var(--color-text-tertiary);margin-top:1px}
+.err{background:#FAECE7;color:#712B13;border-radius:8px;padding:9px 12px;font-size:12px;margin-top:8px;display:none}
+</style>
+
+<div class="app" id="app">
+
+<!-- LOGIN -->
+<div class="scr on" id="s-login">
+  <div class="body" style="padding:0">
+    <div class="login-wrap">
+      <div class="logo-mark"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#085041" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="22" height="20" rx="3"/><path d="M8 3V1M18 3V1"/><path d="M2 9h22"/><path d="M8 14h4M8 18h6"/><path d="M18 14l-2.5 4 1.5.5"/></svg></div>
+      <div class="login-title">ConstatPro</div>
+      <div class="login-sub">Gestion des constats d'entrée et de sortie</div>
+      <div class="fld"><label>Identifiant ou email</label><input type="text" id="lid" placeholder="email@hotel.fr ou DUPONT-M"/></div>
+      <div class="fld"><label>Mot de passe</label><input type="password" id="lpw" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <div class="err" id="lerr">Identifiant ou mot de passe incorrect</div>
+      <button class="login-btn" onclick="doLogin()">Se connecter</button>
+      <div class="ql">
+        <div class="ql-title">Connexions rapides — démo</div>
+        <div class="ql-btn" onclick="ql('manager@demo.fr','Demo2026!')"><div class="ql-dot" style="background:#EF9F27"></div><div><div class="ql-name">Alexandre Martin</div><div class="ql-role">Manager · manager@demo.fr</div></div></div>
+        <div class="ql-btn" onclick="ql('marie@demo.fr','Agent123!')"><div class="ql-dot" style="background:#1D9E75"></div><div><div class="ql-name">Marie Fontaine</div><div class="ql-role">Agent · marie@demo.fr</div></div></div>
+        <div class="ql-btn" onclick="ql('DUPONT-M','Client123!')"><div class="ql-dot" style="background:#7F77DD"></div><div><div class="ql-name">Martin Dupont</div><div class="ql-role">Client · DUPONT-M</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MANAGER -->
+<div class="scr" id="s-mgr">
+  <div class="tb">
+    <div class="tb-main">
+      <div><div class="tb-big">Tableau de bord</div><div class="tb-date" id="mgr-date"></div></div>
+      <div class="tb-right"><div class="pill pill-amber">Manager</div><div class="deco-link" onclick="logout()">Déco.</div></div>
+    </div>
+    <div class="tabs">
+      <div class="tab on" onclick="mgrTab('sejours',this)">Séjours</div>
+      <div class="tab" onclick="mgrTab('clients',this)">Clients</div>
+      <div class="tab" onclick="mgrTab('agents',this)">Agents</div>
+      <div class="tab" onclick="mgrTab('audit',this)">Audit<div class="tab-alert"></div></div>
+    </div>
+  </div>
+  <div class="body" id="mgr-body"></div>
+</div>
+
+<!-- STAY DETAIL -->
+<div class="scr" id="s-stay">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div class="back-btn" onclick="go('s-mgr')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg></div>
+      <div style="margin-left:10px;flex:1"><div class="tb-title" id="stay-title">Suite Jasmin</div><div class="tb-sub" id="stay-sub">Martin Dupont</div></div>
+      <div class="pill" id="stay-pill"></div>
+    </div>
+  </div>
+  <div class="body" id="stay-body"></div>
+</div>
+
+<!-- AGENT HOME -->
+<div class="scr" id="s-agent">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div><div class="tb-big" id="agent-hello">Bonjour, Marie</div><div class="tb-date" id="agent-date"></div></div>
+      <div class="tb-right"><div class="pill pill-teal">Agent</div><div class="deco-link" onclick="logout()">Déco.</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="block">
+      <div class="bh"><div class="bh-label">Stats du jour</div></div>
+      <div class="stats-4">
+        <div class="s4-cell"><div class="s4-num n0">3</div><div class="s4-lbl">Suites aujourd'hui</div></div>
+        <div class="s4-cell"><div class="s4-num nR">1</div><div class="s4-lbl">En attente</div></div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="bh"><div class="bh-label">Suites à préparer</div></div>
+      <div class="srow" onclick="openSuite('jasmin')">
+        <div class="srow-top"><div class="srow-name">Suite Jasmin</div><div class="pill pill-teal">Validé</div></div>
+        <div class="srow-who">Rez-de-chaussée · 2 pièces</div>
+        <div class="srow-mid"><span class="srow-dates">Martin Dupont</span><span class="dsep"></span><span class="srow-occ">Arrivée 14h00 · 2 pers.</span></div>
+      </div>
+      <div class="srow" onclick="openSuite('lavande')">
+        <div class="srow-top"><div class="srow-name">Suite Lavande</div><div class="pill pill-amber">À faire</div></div>
+        <div class="srow-who">1er étage · Studio</div>
+        <div class="srow-mid"><span class="srow-dates">Claire Bernard</span><span class="dsep"></span><span class="srow-occ">Arrivée 15h30 · 1 pers.</span></div>
+      </div>
+      <div class="srow" onclick="openSuite('olivier')">
+        <div class="srow-top"><div class="srow-name">Suite Olivier</div><div class="pill pill-gray">Draft</div></div>
+        <div class="srow-who">2e étage · 3 pièces</div>
+        <div class="srow-mid"><span class="srow-dates">Jean Leclerc</span><span class="dsep"></span><span class="srow-occ">Arrivée demain · 3 pers.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="scr" id="s-cl">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div class="back-btn" onclick="go('s-agent')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg></div>
+      <div style="margin-left:10px;flex:1"><div class="tb-title" id="cl-title">Constat d'entrée</div><div class="tb-sub" id="cl-sub">Marie F. · en cours</div></div>
+    </div>
+  </div>
+  <div class="prog" id="cl-prog"></div>
+  <div class="zone-tabs" id="cl-tabs"></div>
+  <div class="body" style="padding:8px 0 20px;gap:8px" id="cl-body"></div>
+  <div class="save-row"><div class="save-dot"></div><span class="save-txt" id="cl-save">Sauvegarde automatique active</span></div>
+  <div class="nav-bot">
+    <button class="btn-s" id="cl-prev" onclick="clPrev()">Précédent</button>
+    <button class="btn-p" id="cl-next" onclick="clNext()">Zone suivante</button>
+  </div>
+</div>
+
+<!-- POST DEPART -->
+<div class="scr" id="s-post">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div class="back-btn" onclick="go('s-agent')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg></div>
+      <div style="margin-left:10px;flex:1"><div class="tb-title">Contrôle post-départ</div><div class="tb-sub" id="post-sub">Suite Jasmin</div></div>
+      <div class="pill pill-amber">Post-départ</div>
+    </div>
+  </div>
+  <div class="zone-tabs" id="post-tabs"></div>
+  <div class="body" style="padding:8px 0 20px;gap:8px" id="post-body"></div>
+  <div class="save-row"><div class="save-dot"></div><span class="save-txt">Sauvegarde automatique active</span></div>
+  <div class="nav-bot">
+    <button class="btn-s" onclick="go('s-agent')">Retour</button>
+    <button class="btn-p" id="post-next" onclick="postNext()">Zone suivante</button>
+  </div>
+</div>
+
+<!-- INCIDENT -->
+<div class="scr" id="s-incident">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div class="back-btn" onclick="go('s-stay')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg></div>
+      <div style="margin-left:10px;flex:1"><div class="tb-title">Dossier incident</div><div class="tb-sub" id="inc-sub">Suite Jasmin</div></div>
+      <div class="pill pill-red">Incident</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="banner ban-red"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#993C1D" stroke-width="1.3" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M7 2L13 12H1L7 2z"/><line x1="7" y1="5.5" x2="7" y2="8.5"/><circle cx="7" cy="10" r=".5" fill="#993C1D"/></svg><div><div class="ban-title">Création d'un dossier incident</div><div class="ban-sub">Transmis au manager · joint au dossier probatoire complet.</div></div></div>
+    <div class="block">
+      <div class="bh"><div class="bh-label">Détails</div></div>
+      <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+        <div><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:5px">Type d'incident</div>
+          <select id="inc-type" oninput="checkInc()" style="width:100%;padding:9px 12px;border:0.5px solid var(--color-border-secondary);border-radius:8px;font-size:13px;outline:none;font-family:inherit;color:var(--color-text-primary);background:var(--color-background-primary)"><option value="">Sélectionnez…</option><option>Dégradation</option><option>Objet manquant</option><option>Ménage renforcé requis</option><option>Odeur persistante</option><option>Intervention technique</option><option>Autre</option></select>
+        </div>
+        <div><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:5px">Description</div>
+          <textarea id="inc-desc" placeholder="Décrivez précisément ce que vous constatez…" rows="3" oninput="checkInc()" style="width:100%;border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:9px 12px;font-size:13px;outline:none;resize:none;font-family:inherit;color:var(--color-text-primary);background:var(--color-background-primary)"></textarea>
+        </div>
+        <div><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:5px">Note interne</div>
+          <textarea id="inc-note" placeholder="Estimation, actions à engager… (non visible par le client)" rows="2" style="width:100%;border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:9px 12px;font-size:13px;outline:none;resize:none;font-family:inherit;color:var(--color-text-primary);background:var(--color-background-secondary)"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-bot">
+    <button class="btn-s" onclick="go('s-stay')">Retour</button>
+    <button class="btn-d" id="inc-btn" disabled onclick="go('s-inc-done')">Ouvrir le dossier</button>
+  </div>
+</div>
+
+<!-- INCIDENT SUCCESS -->
+<div class="scr" id="s-inc-done">
+  <div class="body" style="justify-content:center">
+    <div class="suc-wrap">
+      <div class="suc-icon suc-amber"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#854F0B" stroke-width="1.8" stroke-linecap="round"><path d="M15 5L27 25H3L15 5z"/><line x1="15" y1="13" x2="15" y2="20"/><circle cx="15" cy="23" r="1.2" fill="#854F0B"/></svg></div>
+      <div class="suc-title">Dossier incident ouvert</div>
+      <div class="suc-sub">Transmis au manager. L'export PDF comparatif est disponible dans le back-office.</div>
+      <div class="proof-card">
+        <div class="proof-title">Incident enregistré</div>
+        <div class="proof-row"><span class="proof-key">Date et heure</span><span class="proof-val" id="inc-time"></span></div>
+        <div class="proof-row"><span class="proof-key">Auteur</span><span class="proof-val">Marie F. · agent</span></div>
+        <div class="proof-row"><span class="proof-key">Statut</span><span class="proof-val" style="color:#D85A30">Ouvert · en attente</span></div>
+      </div>
+      <button class="btn-full bf-teal" onclick="go('s-agent')">Retour aux suites</button>
+      <button class="btn-full bf-outline" onclick="go('s-mgr')">Voir dans le back-office ↗</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT HOME -->
+<div class="scr" id="s-client">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div><div style="font-size:11px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Les Suites du Parc</div><div class="tb-big">Bonjour Martin</div></div>
+      <div class="tb-right"><div class="pill pill-purple">Client</div><div class="deco-link" onclick="logout()">Déco.</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="block">
+      <div class="bh"><div class="bh-label">Mon séjour</div></div>
+      <div class="info-4">
+        <div class="i4c"><div class="i4c-lbl">Suite</div><div class="i4c-val">Suite Jasmin</div></div>
+        <div class="i4c"><div class="i4c-lbl">Arrivée</div><div class="i4c-val">8 avr. · 14h</div></div>
+        <div class="i4c"><div class="i4c-lbl">Départ</div><div class="i4c-val">11 avr. · 11h</div></div>
+        <div class="i4c"><div class="i4c-lbl">Occupants</div><div class="i4c-val">2 personnes</div></div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="bh"><div class="bh-label">Mes documents</div></div>
+      <div class="srow" onclick="go('s-otp')">
+        <div class="srow-top"><div class="srow-name">Constat d'entrée</div><div class="pill pill-teal">Validé</div></div>
+        <div class="srow-who">08/04 · 09h14 · Marie F.</div>
+        <div class="srow-mid"><span class="srow-occ">6 zones · 8 photos · 1 réserve</span></div>
+      </div>
+      <div class="srow" onclick="go('s-sortie')">
+        <div class="srow-top"><div class="srow-name">Constat de sortie</div><div class="pill pill-amber">En attente</div></div>
+        <div class="srow-who">À compléter avant le départ</div>
+        <div class="srow-mid"><span class="srow-occ">Avant le 11 avril à 11h00</span></div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="bh"><div class="bh-label">Mes réserves</div></div>
+      <div class="srow" style="cursor:default">
+        <div class="srow-top"><div class="srow-name">Robinet lavabo</div><div class="pill pill-amber">En cours</div></div>
+        <div class="srow-who">Salle de bain · 08/04 à 14h11</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OTP -->
+<div class="scr" id="s-otp">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div class="back-btn" onclick="go('s-client')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg></div>
+      <div style="margin-left:10px;flex:1"><div class="tb-title">Vérification rapide</div><div class="tb-sub">Constat d'entrée · Suite Jasmin</div></div>
+    </div>
+  </div>
+  <div class="body" style="padding-top:24px">
+    <div style="text-align:center">
+      <div style="width:48px;height:48px;background:#EEEDFE;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3C3489" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="2" width="14" height="18" rx="3"/><circle cx="11" cy="14" r="2"/><line x1="8" y1="7" x2="14" y2="7"/></svg></div>
+      <div style="font-size:17px;font-weight:500;margin-bottom:6px;color:var(--color-text-primary)">Code de vérification</div>
+      <div style="font-size:13px;color:var(--color-text-secondary)">Entrez le code envoyé au<br><strong style="color:var(--color-text-primary)">+33 6 •• •• •• 42</strong></div>
+    </div>
+    <div class="otp-grid" id="otp-cells"></div>
+    <div style="text-align:center;font-size:12px;color:var(--color-text-tertiary)">Cliquez sur les cases ou tapez au clavier</div>
+    <button class="btn-full bf-teal" id="otp-btn" disabled onclick="go('s-constat')" style="margin-top:8px">Vérifier le code</button>
+    <div style="text-align:center;font-size:12px;color:var(--color-text-tertiary)">Pas reçu ? <span style="color:var(--color-text-info);cursor:pointer" onclick="resetOtp()">Renvoyer</span></div>
+  </div>
+</div>
+
+<!-- CONSTAT CLIENT -->
+<div class="scr" id="s-constat">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div class="back-btn" onclick="go('s-client')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg></div>
+      <div style="margin-left:10px;flex:1"><div class="tb-title">Constat d'entrée</div><div class="tb-sub">Suite Jasmin · 08/04 · 09h14</div></div>
+    </div>
+  </div>
+  <div style="height:3px;background:var(--color-border-tertiary);flex-shrink:0"><div style="height:100%;background:#1D9E75;width:100%"></div></div>
+  <div class="body">
+    <div class="banner ban-teal"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#085041" stroke-width="1.3" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><circle cx="7" cy="7" r="5.5"/><path d="M7 4.5v3.5l1.5 1.5"/></svg><div><div class="ban-title">Constat préparé par l'établissement</div><div class="ban-sub">Consultez chaque zone. Signalez une réserve si quelque chose ne correspond pas.</div></div></div>
+    <div class="block" id="constat-zones"></div>
+    <button class="btn-full bf-teal" onclick="go('s-validate')">Continuer vers la validation</button>
+    <button class="btn-full bf-outline" onclick="go('s-reserves')">Signaler une réserve d'abord ↗</button>
+  </div>
+</div>
+
+<!-- VALIDATE -->
+<div class="scr" id="s-validate">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div class="back-btn" onclick="go('s-constat')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg></div>
+      <div style="margin-left:10px;flex:1"><div class="tb-title">Validation du constat</div><div class="tb-sub">Lisez attentivement avant de confirmer</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="block">
+      <div class="bh"><div class="bh-label">Récapitulatif</div></div>
+      <div class="info-4">
+        <div class="i4c"><div class="i4c-lbl">Client</div><div class="i4c-val">Martin Dupont</div></div>
+        <div class="i4c"><div class="i4c-lbl">Suite</div><div class="i4c-val">Suite Jasmin</div></div>
+        <div class="i4c"><div class="i4c-lbl">Zones</div><div class="i4c-val">6 / 6 · 8 photos</div></div>
+        <div class="i4c"><div class="i4c-lbl">Établi par</div><div class="i4c-val">Marie F. · 09h14</div></div>
+      </div>
+    </div>
+    <div class="legal-box"><div class="legal-txt">En validant ce constat, je reconnais avoir consulté l'ensemble des zones et des photos présentées ci-dessus, établies par l'agent d'entretien de l'établissement le 08/04/2026 à 09h14. Je confirme que la description de l'état des lieux correspond à ce que j'ai constaté, sous réserve des remarques que j'aurais signalées. Cette validation est horodatée et attribuée à mon identité vérifiée.</div></div>
+    <div class="chk-row" onclick="toggleChk('c1')"><div class="chk" id="c1"></div><div class="chk-lbl">J'ai consulté toutes les zones et les photos du constat d'entrée</div></div>
+    <div class="chk-row" onclick="toggleChk('c2')"><div class="chk" id="c2"></div><div class="chk-lbl">Je comprends que cette validation est horodatée et liée à mon dossier de séjour</div></div>
+    <div style="margin-bottom:14px"><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px">Confirmez votre nom complet</div><input type="text" id="name-inp" placeholder="Martin Dupont" oninput="checkV()" class="name-inp"/></div>
+    <button class="btn-full bf-teal" id="accept-btn" disabled onclick="go('s-accepted')">J'accepte le constat d'entrée</button>
+    <button class="btn-full bf-outline" onclick="go('s-reserves')">Signaler une réserve ↗</button>
+  </div>
+</div>
+
+<!-- RESERVES -->
+<div class="scr" id="s-reserves">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div class="back-btn" onclick="go('s-constat')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg></div>
+      <div style="margin-left:10px;flex:1"><div class="tb-title">Signaler des réserves</div><div class="tb-sub">Fenêtre ouverte · 1h 47m restantes</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="banner ban-teal"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#085041" stroke-width="1.3" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><circle cx="7" cy="7" r="5.5"/><line x1="7" y1="4" x2="7" y2="7.5"/><circle cx="7" cy="9.5" r=".5" fill="#085041"/></svg><div><div class="ban-title">Une réserve, c'est quoi ?</div><div class="ban-sub">Signalez ce qui ne correspond pas à l'état décrit. Votre réserve sera horodatée.</div></div></div>
+    <div class="block" id="res-zones"></div>
+    <button class="btn-full bf-teal" id="res-btn" disabled onclick="go('s-accepted')">Confirmer les réserves</button>
+    <button class="btn-full bf-outline" onclick="go('s-constat')">Retour au constat</button>
+  </div>
+</div>
+
+<!-- SORTIE -->
+<div class="scr" id="s-sortie">
+  <div class="tb">
+    <div class="tb-main tb-notabs">
+      <div class="back-btn" onclick="go('s-client')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg></div>
+      <div style="margin-left:10px;flex:1"><div class="tb-title">Constat de sortie</div><div class="tb-sub">Suite Jasmin · Martin Dupont</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="banner ban-amber"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#854F0B" stroke-width="1.3" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><circle cx="7" cy="7" r="5.5"/><line x1="7" y1="4" x2="7" y2="7.5"/><circle cx="7" cy="9.5" r=".5" fill="#854F0B"/></svg><div><div class="ban-title">Avant votre départ</div><div class="ban-sub">Indiquez l'état de chaque zone. Cela vous protège en cas de litige.</div></div></div>
+    <div class="block" id="sortie-zones"></div>
+    <div class="chk-row" onclick="toggleChk('cs')"><div class="chk" id="cs"></div><div class="chk-lbl">Je confirme avoir rendu la suite dans l'état décrit ci-dessus</div></div>
+    <button class="btn-full bf-teal" id="sortie-btn" disabled onclick="go('s-accepted')">Valider mon constat de sortie</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="scr" id="s-accepted">
+  <div class="body" style="justify-content:center">
+    <div class="suc-wrap">
+      <div class="suc-icon suc-teal"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#085041" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16l7 7L26 9"/></svg></div>
+      <div class="suc-title">Enregistré</div>
+      <div class="suc-sub">Votre action a bien été enregistrée. Une copie vous sera envoyée par email.</div>
+      <div class="proof-card">
+        <div class="proof-title">Preuve d'enregistrement</div>
+        <div class="proof-row"><span class="proof-key">Date et heure</span><span class="proof-val" id="suc-time"></span></div>
+        <div class="proof-row"><span class="proof-key">Méthode</span><span class="proof-val">Compte · session vérifiée</span></div>
+        <div class="proof-row"><span class="proof-key">Document</span><span class="proof-val">INSP-2604-v1</span></div>
+        <div class="proof-row"><span class="proof-key">Hash</span><span class="proof-val">b9d4e1…8f2a</span></div>
+      </div>
+      <button class="btn-full bf-teal" onclick="go('s-client')">Retour à mon espace séjour</button>
+      <button class="btn-full bf-outline" onclick="alert('PDF disponible en production')">Télécharger le PDF</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const COLORS=['#9FE1CB','#5DCAA5','#B5D4F4','#85B7EB','#CECBF6','#AFA9EC','#FAC775','#F0997B','#C0DD97']
+let ci=0;const fc=()=>COLORS[ci++%COLORS.length]
+const USERS={'manager@demo.fr':{n:'Alexandre Martin',r:'MGR',pw:'Demo2026!'},'sophie@demo.fr':{n:'Sophie Blanc',r:'MGR',pw:'Demo2026!'},'marie@demo.fr':{n:'Marie Fontaine',r:'AGENT',pw:'Agent123!'},'karim@demo.fr':{n:'Karim Benali',r:'AGENT',pw:'Agent123!'},'lucie@demo.fr':{n:'Lucie Perrin',r:'AGENT',pw:'Agent123!'},'DUPONT-M':{n:'Martin Dupont',r:'CLIENT',pw:'Client123!'},'BERNARD-C':{n:'Claire Bernard',r:'CLIENT',pw:'Client456!'}}
+const ZONES=['Entrée','Chambre','Salle de bain','Cuisine','Linge / Clés','Équipements']
+const ITEMS={'Entrée':['Porte et serrure','Digicode / badges','Couloir et murs'],'Chambre':['Lit et literie','Meubles et rangements','Sol et tapis','Fenêtres'],'Salle de bain':['Sanitaires (WC, lavabo)','Douche / baignoire','Serviettes'],'Cuisine':['Plan de travail','Appareils électroménagers','Vaisselle'],'Linge / Clés':['Clés remises','Linge de maison'],'Équipements':['Télévision','Climatisation']}
+const STAYS=[{id:'jasmin',suite:'Suite Jasmin',floor:'Rez-de-chaussée',client:'Martin Dupont',checkin:'08/04',checkout:'11/04',slbl:'Entrée validée',scls:'pill-teal',occ:2,res:1,inc:true},{id:'lavande',suite:'Suite Lavande',floor:'1er étage',client:'Claire Bernard',checkin:'08/04',checkout:'10/04',slbl:'Prêt pour client',scls:'pill-amber',occ:1,res:0,inc:false},{id:'olivier',suite:'Suite Olivier',floor:'2e étage',client:'Jean Leclerc',checkin:'09/04',checkout:'14/04',slbl:'Brouillon',scls:'pill-gray',occ:3,res:0,inc:false}]
+
+let clState={},postState={},chks={},resMark={},sortieMark={},clIdx=0,postIdx=0,mgrTab2='sejours',curStay=null,otpD=[]
+ZONES.forEach(z=>{clState[z]={signal:null,photos:[],items:{}};postState[z]={signal:null,photos:[]};resMark[z]=false;sortieMark[z]=null;ITEMS[z].forEach(it=>{clState[z].items[it]={r:null}})})
+clState['Entrée'].signal='ok';clState['Chambre'].signal='ok';clState['Salle de bain'].signal='warn';clState['Cuisine'].signal='ok';clState['Linge / Clés'].signal='ok';clState['Équipements'].signal='ok'
+clState['Entrée'].photos=[{c:'#9FE1CB',t:'09h08'},{c:'#5DCAA5',t:'09h09'}];clState['Chambre'].photos=[{c:'#B5D4F4',t:'09h11'},{c:'#85B7EB',t:'09h12'}];clState['Salle de bain'].photos=[{c:'#CECBF6',t:'09h14'},{c:'#AFA9EC',t:'09h14'}];clState['Cuisine'].photos=[{c:'#C0DD97',t:'09h17'}]
+postState['Chambre'].signal='degrade';postState['Chambre'].photos=[{c:'#F09595',t:'11h21'}]
+
+function go(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');onE(id)}
+function onE(id){
+  const d=new Date(),fd=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+  if(id==='s-mgr'){document.getElementById('mgr-date').textContent=fd;renderMgr()}
+  if(id==='s-agent'){document.getElementById('agent-date').textContent=fd}
+  if(id==='s-cl'){initCl()}
+  if(id==='s-post'){initPost()}
+  if(id==='s-otp'){otpD=[];renderOtp()}
+  if(id==='s-constat')renderConstat()
+  if(id==='s-reserves')renderRes()
+  if(id==='s-sortie')renderSortie()
+  if(id==='s-accepted'){document.getElementById('suc-time').textContent=d.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+  if(id==='s-inc-done'){document.getElementById('inc-time').textContent=d.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+}
+function ql(id,pw){document.getElementById('lid').value=id;document.getElementById('lpw').value=pw;doLogin()}
+function doLogin(){const id=document.getElementById('lid').value.trim(),pw=document.getElementById('lpw').value,u=USERS[id];if(!u||u.pw!==pw){document.getElementById('lerr').style.display='block';return}document.getElementById('lerr').style.display='none';if(u.r==='MGR')go('s-mgr');else if(u.r==='AGENT')go('s-agent');else go('s-client')}
+function logout(){go('s-login')}
+
+// OTP
+function renderOtp(){const g=document.getElementById('otp-cells');g.innerHTML='';for(let i=0;i<6;i++){const c=document.createElement('div');c.className='otp-c'+(otpD[i]!==undefined?' filled':'')+(i===otpD.length?' active':'');if(otpD[i]!==undefined)c.textContent=otpD[i];else if(i===otpD.length){const x=document.createElement('div');x.className='otp-cursor';c.appendChild(x)}c.onclick=()=>{if(otpD.length<6){otpD.push(String(Math.floor(Math.random()*10)));renderOtp();document.getElementById('otp-btn').disabled=otpD.length<6}};g.appendChild(c)}}
+function resetOtp(){otpD=[];renderOtp();document.getElementById('otp-btn').disabled=true}
+document.addEventListener('keydown',e=>{if(!document.getElementById('s-otp').classList.contains('on'))return;if(e.key>='0'&&e.key<='9'&&otpD.length<6){otpD.push(e.key);renderOtp();document.getElementById('otp-btn').disabled=otpD.length<6}if(e.key==='Backspace'&&otpD.length>0){otpD.pop();renderOtp()}if(e.key==='Enter'&&otpD.length===6)go('s-constat')})
+
+// CONSTAT
+function renderConstat(){const cond={Entrée:'ok',Chambre:'ok','Salle de bain':'warn',Cuisine:'ok','Linge / Clés':'ok',Équipements:'ok'},lbl={ok:'Bon état',warn:'À signaler'},cls={ok:'pill-teal',warn:'pill-amber'};document.getElementById('constat-zones').innerHTML=ZONES.map(z=>`<div class="srow" style="cursor:default"><div class="srow-top"><div class="srow-name">${z}</div><div class="pill ${cls[cond[z]]}">${lbl[cond[z]]}</div></div><div class="srow-who">${clState[z].photos.length} photo${clState[z].photos.length!==1?'s':''}</div>${clState[z].photos.length?`<div class="ph-row" style="margin-top:8px">${clState[z].photos.map(p=>`<div class="ph"><div class="ph-bg" style="background:${p.c}"></div><div class="ph-t">${p.t}</div></div>`).join('')}</div>`:''}${z==='Salle de bain'?`<div style="margin-top:8px;background:#FAEEDA;border-radius:8px;padding:7px 10px;font-size:11px;color:#633806;border:0.5px solid #FAC775"><strong style="font-size:10px;display:block;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px">Anomalie préexistante</strong>Joint de douche légèrement noirci</div>`:''}${z==='Chambre'&&resMark['Chambre']?`<div style="margin-top:8px;background:#FAEEDA;border-radius:8px;padding:7px 10px;font-size:11px;color:#633806;border:0.5px solid #FAC775"><strong style="font-size:10px;display:block;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px">Votre réserve</strong>${resMark['Chambre']===true?'Réserve signalée':resMark['Chambre']}</div>`:''}</div>`).join('')}
+
+// VALIDATE
+function toggleChk(id){chks[id]=!chks[id];const b=document.getElementById(id);if(!b)return;b.classList.toggle('on',chks[id]);b.innerHTML=chks[id]?`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"><path d="M2 5.5l2.5 2.5 4.5-4.5"/></svg>`:'';checkV();if(id==='cs'){const btn=document.getElementById('sortie-btn');if(btn)btn.disabled=!chks[id]}}
+function checkV(){const n=document.getElementById('name-inp');if(!n)return;const ok=chks['c1']&&chks['c2']&&n.value.trim().length>=4;const btn=document.getElementById('accept-btn');if(btn)btn.disabled=!ok;n.style.borderColor=n.value.trim().length>=4?'#1D9E75':''}
+const nameInp=document.getElementById('name-inp');if(nameInp)nameInp.className='name-inp';
+
+// RESERVES
+function renderRes(){document.getElementById('res-zones').innerHTML=ZONES.map(z=>`<div class="srow" onclick="toggleRes('${z}')"><div class="srow-top"><div class="srow-name">${z}</div><div class="pill ${resMark[z]?'pill-amber':'pill-gray'}">${resMark[z]?'Signalé':'RAS'}</div></div><div class="srow-who">${resMark[z]?'1 réserve signalée':'Aucune réserve'}</div>${resMark[z]?`<div style="margin-top:8px" onclick="event.stopPropagation()"><textarea placeholder="Décrivez ce que vous constatez…" rows="2" style="width:100%;border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:8px 10px;font-size:12px;outline:none;resize:none;font-family:inherit;background:var(--color-background-secondary);color:var(--color-text-primary)"></textarea></div>`:''}</div>`).join('');document.getElementById('res-btn').disabled=!Object.values(resMark).some(v=>v)}
+function toggleRes(z){resMark[z]=!resMark[z];renderRes()}
+
+// SORTIE
+function renderSortie(){document.getElementById('sortie-zones').innerHTML=ZONES.map(z=>`<div class="srow" style="cursor:default"><div class="srow-name" style="margin-bottom:8px">${z}</div><div class="rb-row"><div class="rb${sortieMark[z]==='ok'?' ok':''}" onclick="setSortie('${z}','ok')">Bon état</div><div class="rb${sortieMark[z]==='warn'?' warn':''}" onclick="setSortie('${z}','warn')">À signaler</div><div class="rb${sortieMark[z]==='bad'?' bad':''}" onclick="setSortie('${z}','bad')">Problème</div></div></div>`).join('')}
+function setSortie(z,v){sortieMark[z]=v;renderSortie()}
+
+// CHECKLIST
+function openSuite(id){document.getElementById('cl-title').textContent=(id==='jasmin'?'Suite Jasmin':id==='lavande'?'Suite Lavande':'Suite Olivier')+' · Constat d\'entrée';clIdx=0;go('s-cl')}
+function initCl(){clIdx=0;renderClTabs();renderClBody()}
+function renderClTabs(){const tabs=document.getElementById('cl-tabs');tabs.innerHTML=ZONES.map((z,i)=>{let c='ztab'+(i===clIdx?' on':'');const s=clState[z];if(s.signal==='ok'||s.signal==='warn')c+=' done';else if(s.signal==='bad')c+=' flag';return`<div class="${c}" onclick="clGo(${i})">${z}</div>`}).join('');const done=ZONES.filter(z=>clState[z].signal!==null).length;const p=document.getElementById('cl-prog');p.innerHTML=`<div class="prog-row"><span class="prog-lbl">Zone ${clIdx+1} / ${ZONES.length}</span><span class="prog-val">${done} / ${ZONES.length} complètes</span></div><div class="prog-bar"><div class="prog-fill" style="width:${done/ZONES.length*100}%"></div></div>`}
+function renderClBody(){
+  const z=ZONES[clIdx],s=clState[z],items=ITEMS[z]
+  const isFinal=clIdx===ZONES.length-1,allDone=ZONES.every(zz=>clState[zz].signal!==null)
+  const nb=document.getElementById('cl-next');nb.textContent=isFinal?'Valider le constat':'Zone suivante';nb.disabled=isFinal&&!allDone;nb.onclick=isFinal&&allDone?()=>go('s-accepted'):clNext
+  document.getElementById('cl-prev').disabled=clIdx===0;document.getElementById('cl-prev').style.opacity=clIdx===0?'.35':'1'
+  const ph=s.photos.map(p=>`<div class="ph"><div class="ph-bg" style="background:${p.c}"></div><div class="ph-t">${p.t}</div></div>`).join('')+`<div class="ph-add" onclick="addPh('${z}')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="var(--color-text-tertiary)" stroke-width="1.2" stroke-linecap="round"><rect x="1" y="4" width="16" height="12" rx="2"/><circle cx="9" cy="10" r="3"/><path d="M6 4l1.5-2h3L12 4"/></svg></div>`
+  document.getElementById('cl-body').innerHTML=`<div class="z-lbl">${z}</div>`
+    +items.map(it=>`<div class="item-card"><div class="ic-name">${it}</div><div class="rb-row"><div class="rb${s.items[it]&&s.items[it].r==='ok'?' ok':''}" onclick="setItem('${z}','${it}','ok')">Bon état</div><div class="rb${s.items[it]&&s.items[it].r==='warn'?' warn':''}" onclick="setItem('${z}','${it}','warn')">À signaler</div><div class="rb${s.items[it]&&s.items[it].r==='bad'?' bad':''}" onclick="setItem('${z}','${it}','bad')">Dégradé</div></div></div>`).join('')
+    +`<div style="margin:0 16px 8px"><div style="font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Photos</div><div class="ph-row">${ph}</div></div>`
+    +`<div style="margin:0 16px 0"><div style="font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">État de la zone</div><div class="sig-grid" style="padding:0;flex-wrap:wrap">${['ok','warn','bad'].map(sig=>`<div class="sbtn${s.signal===sig?' s-'+sig:''}" onclick="setSig('${z}','${sig}')">${{ok:'Bon état',warn:'À signaler',bad:'Dégradé'}[sig]}</div>`).join('')}</div></div>`
+}
+function clGo(i){clIdx=i;renderClTabs();renderClBody()}
+function clNext(){if(clIdx<ZONES.length-1){clIdx++;renderClTabs();renderClBody()}}
+function clPrev(){if(clIdx>0){clIdx--;renderClTabs();renderClBody()}}
+function addPh(z){clState[z].photos.push({c:fc(),t:new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})});renderClBody()}
+function setSig(z,sig){clState[z].signal=sig;const el=document.getElementById('cl-save');if(el){el.textContent='Sauvegardé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});setTimeout(()=>{el.textContent='Sauvegarde automatique active'},2000)}renderClTabs();renderClBody()}
+function setItem(z,it,v){clState[z].items[it].r=v}
+
+// POST
+function initPost(){postIdx=0;renderPostTabs();renderPostBody()}
+function renderPostTabs(){document.getElementById('post-tabs').innerHTML=ZONES.map((z,i)=>{let c='ztab'+(i===postIdx?' on':'');const s=postState[z];if(s.signal==='ras')c+=' done';else if(s.signal)c+=' flag';return`<div class="${c}" onclick="postGo(${i})">${z}</div>`}).join('')}
+function renderPostBody(){
+  const z=ZONES[postIdx],s=postState[z],entry=clState[z].photos
+  const isFinal=postIdx===ZONES.length-1,allDone=ZONES.every(zz=>postState[zz].signal!==null)
+  const nb=document.getElementById('post-next');nb.textContent=isFinal?'Voir le récapitulatif':'Zone suivante';nb.disabled=isFinal&&!allDone;nb.onclick=isFinal&&allDone?()=>go('s-incident'):postNext
+  const eHtml=entry.length?entry.map(p=>`<div class="cmp-ph"><div class="cmp-bg" style="background:${p.c}"></div><div class="cmp-t">${p.t} · entrée</div></div>`).join(''):`<div class="cmp-empty">Aucune photo</div>`
+  const pHtml=s.photos.map(p=>`<div class="cmp-ph"><div class="cmp-bg" style="background:${p.c}"></div><div class="cmp-t">post-départ</div></div>`).join('')+`<div class="cmp-empty" onclick="addPostPh('${z}')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--color-text-tertiary)" stroke-width="1.2" stroke-linecap="round"><rect x="1" y="3" width="14" height="11" rx="2"/><circle cx="8" cy="9" r="2.5"/><path d="M5.5 3l1.2-2h2.6L10.5 3"/></svg>Ajouter</div>`
+  const SIGS={ras:'RAS',menage:'Ménage renforcé',degrade:'Dégradé',manquant:'Obj. manquant',odeur:'Odeur',technique:'Intervention'}
+  document.getElementById('post-body').innerHTML=`<div class="z-lbl">${z}</div><div class="cmp-grid"><div class="cmp-col"><div class="cmp-lbl">À l'entrée</div>${eHtml}</div><div class="cmp-col"><div class="cmp-lbl">Post-départ</div>${pHtml}</div></div><div style="padding:0 16px 4px;font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.04em">État post-départ</div><div class="sig-grid">${Object.entries(SIGS).map(([k,v])=>`<div class="sbtn${s.signal===k?' s-'+k:''}" onclick="setPostSig('${z}','${k}')">${v}</div>`).join('')}</div>`
+}
+function postGo(i){postIdx=i;renderPostTabs();renderPostBody()}
+function postNext(){if(postIdx<ZONES.length-1){postIdx++;renderPostTabs();renderPostBody()}}
+function addPostPh(z){postState[z].photos.push({c:fc()});renderPostBody()}
+function setPostSig(z,sig){postState[z].signal=sig;renderPostTabs();renderPostBody()}
+function checkInc(){const t=document.getElementById('inc-type').value,d=document.getElementById('inc-desc').value.trim();const btn=document.getElementById('inc-btn');if(btn)btn.disabled=!(t&&d.length>=5)}
+
+// MANAGER
+function mgrTab(tab,el){mgrTab2=tab;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderMgr()}
+function renderMgr(){
+  const b=document.getElementById('mgr-body');if(!b)return
+  if(mgrTab2==='sejours'){
+    b.innerHTML=`<div class="block"><div class="stats-4">
+      <div class="s4-cell"><div class="s4-num n0">3</div><div class="s4-lbl">Séjours actifs</div></div>
+      <div class="s4-cell"><div class="s4-num nR">1</div><div class="s4-lbl">Incident ouvert</div><div class="s4-hint hR">Suite Jasmin</div></div>
+      <div class="s4-cell"><div class="s4-num n0">2</div><div class="s4-lbl">Constats en cours</div></div>
+      <div class="s4-cell"><div class="s4-num nG">2</div><div class="s4-lbl">Validés aujourd'hui</div><div class="s4-hint hG">+1 vs hier</div></div>
+    </div></div>
+    <div class="block"><div class="bh"><div class="bh-label">Tous les séjours</div><div class="bh-btn">Filtrer</div></div>`
+    +STAYS.map(s=>`<div class="srow" onclick="openStay('${s.id}')">
+      <div class="srow-top"><div class="srow-name">${s.suite}</div><div class="pill ${s.scls}">${s.slbl}</div></div>
+      <div class="srow-who">${s.floor} · ${s.client}</div>
+      <div class="srow-mid"><span class="srow-dates">${s.checkin} → ${s.checkout}</span><span class="dsep"></span><span class="srow-occ">${s.occ} pers.</span></div>
+      ${s.res||s.inc?`<div class="srow-tags">${s.res?`<span class="stag stag-r"><span class="stag-dot"></span>${s.res} réserve</span>`:''}${s.inc?`<span class="stag stag-i"><span class="stag-dot"></span>Incident ouvert</span>`:''}</div>`:''}</div>`).join('')
+    +`</div><div class="block"><div class="bh"><div class="bh-label">Actions rapides</div></div><div class="act-grid">
+      <div class="act-cell" onclick="go('s-agent')"><div class="act-ico ai-teal"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#085041" stroke-width="1.3" stroke-linecap="round"><circle cx="8" cy="5.5" r="2.5"/><path d="M2.5 13.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg></div><div class="act-name">Vue agent</div><div class="act-sub">Marie Fontaine</div></div>
+      <div class="act-cell" onclick="go('s-client')"><div class="act-ico ai-purple"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3C3489" stroke-width="1.3" stroke-linecap="round"><circle cx="8" cy="5.5" r="2.5"/><path d="M2.5 13.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg></div><div class="act-name">Vue client</div><div class="act-sub">Martin Dupont</div></div>
+      <div class="act-cell" onclick="alert('Formulaire de création disponible en production')"><div class="act-ico ai-gray"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--color-text-secondary)" stroke-width="1.3" stroke-linecap="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><line x1="8" y1="5.5" x2="8" y2="10.5"/><line x1="5.5" y1="8" x2="10.5" y2="8"/></svg></div><div class="act-name">Nouveau séjour</div><div class="act-sub">Créer un dossier</div></div>
+      <div class="act-cell" onclick="alert('Export PDF disponible en production')"><div class="act-ico ai-gray"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--color-text-secondary)" stroke-width="1.3" stroke-linecap="round"><rect x="2" y="1.5" width="9" height="12" rx="1.5"/><path d="M4.5 5h4M4.5 7.5h4M4.5 10h2"/><path d="M9 1.5v3.5h4.5"/></svg></div><div class="act-name">Export PDF</div><div class="act-sub">Tous les dossiers</div></div>
+    </div></div>`
+  }
+  else if(mgrTab2==='clients'){
+    b.innerHTML=`<div class="block"><div class="bh"><div class="bh-label">Comptes clients</div><div class="bh-btn-add" onclick="alert('Formulaire de création disponible en production')">+ Nouveau</div></div>
+    ${[{i:'MD',n:'Martin Dupont',u:'DUPONT-M',on:true,s:3},{i:'CB',n:'Claire Bernard',u:'BERNARD-C',on:true,s:1},{i:'JL',n:'Jean Leclerc',u:'LECLERC-J',on:false,s:0}].map(c=>`<div class="urow"><div class="uav ${c.on?'uav-purple':'uav-gray'}">${c.i}</div><div><div class="uname">${c.n}</div><div class="uid">${c.u}</div></div><div class="uright"><div class="udot ${c.on?'udot-on':'udot-off'}"></div><div style="font-size:11px;color:var(--color-text-tertiary)">${c.s} séjour${c.s>1?'s':''}</div>${c.on?`<div class="ubtn" onclick="alert('Réinitialisation disponible en production')">Réinit. mdp</div>`:`<div class="ubtn ubtn-green" onclick="alert('Réactivation disponible en production')">Réactiver</div>`}</div></div>`).join('')}</div>`
+  }
+  else if(mgrTab2==='agents'){
+    b.innerHTML=`<div class="block"><div class="bh"><div class="bh-label">Équipe d'entretien</div><div class="bh-btn-add" onclick="alert('Invitation disponible en production')">+ Inviter</div></div>
+    ${[{i:'MF',n:'Marie Fontaine',e:'marie@demo.fr',c:12},{i:'KB',n:'Karim Benali',e:'karim@demo.fr',c:8},{i:'LP',n:'Lucie Perrin',e:'lucie@demo.fr',c:5}].map(a=>`<div class="urow"><div class="uav uav-teal">${a.i}</div><div><div class="uname">${a.n}</div><div class="uid">${a.e}</div></div><div class="uright"><div class="udot udot-on"></div><div style="font-size:11px;color:var(--color-text-tertiary)">${a.c} constats</div><div class="ubtn" onclick="alert('Réinitialisation disponible en production')">Réinit. mdp</div></div></div>`).join('')}</div>`
+  }
+  else if(mgrTab2==='audit'){
+    b.innerHTML=`<div class="block"><div class="bh"><div class="bh-label">Journal d'audit · 11 avril 2026</div><div class="bh-btn">Exporter</div></div>
+    ${[{t:'11h34',a:'incident_opened',w:'Marie F. · agent',m:'Suite Jasmin · Intervention tech.',c:'#E24B4A'},{t:'10h52',a:'inspection_submitted',w:'Martin D. · client',m:'Constat de sortie · validé',c:'#1D9E75'},{t:'14h11',a:'reservations_submitted',w:'Martin D. · client',m:'1 réserve · Salle de bain',c:'#EF9F27'},{t:'14h07',a:'inspection_accepted',w:'Martin D. · client',m:'Constat d\'entrée · INSP-2604',c:'#1D9E75'},{t:'09h22',a:'inspection_submitted',w:'Marie F. · agent',m:'Constat d\'entrée · Suite Jasmin',c:'#1D9E75'},{t:'09h14',a:'inspection_started',w:'Marie F. · agent',m:'Suite Jasmin · entry_agent',c:'#B4B2A9'}].map(l=>`<div class="arow"><div class="atime">${l.t}</div><div class="adot" style="background:${l.c}"></div><div><div class="aaction">${l.a}</div><div class="ameta">${l.w} · ${l.m}</div></div></div>`).join('')}</div>`
+  }
+}
+
+function openStay(id){
+  const s=STAYS.find(x=>x.id===id)
+  curStay=id
+  document.getElementById('stay-title').textContent=s.suite
+  document.getElementById('stay-sub').textContent=s.client
+  const pill=document.getElementById('stay-pill');pill.textContent=s.slbl;pill.className='pill '+s.scls
+  const INFO=`<div class="block"><div class="bh"><div class="bh-label">Informations du séjour</div></div><div class="info-4">
+    <div class="i4c"><div class="i4c-lbl">Suite</div><div class="i4c-val">${s.suite}</div></div>
+    <div class="i4c"><div class="i4c-lbl">Étage</div><div class="i4c-val">${s.floor}</div></div>
+    <div class="i4c"><div class="i4c-lbl">Arrivée</div><div class="i4c-val">${s.checkin}</div></div>
+    <div class="i4c"><div class="i4c-lbl">Départ</div><div class="i4c-val">${s.checkout}</div></div>
+    <div class="i4c"><div class="i4c-lbl">Client</div><div class="i4c-val">${s.client}</div></div>
+    <div class="i4c"><div class="i4c-lbl">Occupants</div><div class="i4c-val">${s.occ} personnes</div></div>
+  </div>${s.res||s.inc?`<div style="display:flex;gap:6px;padding:12px 16px;border-top:0.5px solid var(--color-border-tertiary)">${s.res?`<span class="stag stag-r"><span class="stag-dot"></span>${s.res} réserve</span>`:''} ${s.inc?`<span class="stag stag-i"><span class="stag-dot"></span>Incident ouvert</span>`:''}</div>`:''}</div>`
+
+  const TL=id==='jasmin'?`<div class="block"><div class="bh"><div class="bh-label">Timeline des constats</div></div><div class="tl">
+    ${[
+      {dot:'tl-dot-teal',icon:'#085041',step:'Étape 1',title:'Constat d\'entrée agent',meta:'Marie F. · 08/04 · 09h14 · 6 zones · 8 photos',chips:[['Validé','chip-teal']],expand:{Hash:'INSP-2604-ENT-v1',Photos:'8 · SHA-256 vérifiés',Zones:'6 / 6'}},
+      {dot:'tl-dot-teal',icon:'#085041',step:'Étape 2',title:'Validation client',meta:'Martin D. · 08/04 · 14h07 · nom confirmé',chips:[['Accepté','chip-teal'],['1 réserve','chip-amber']],expand:{Méthode:'Compte + nom saisi',Document:'INSP-2604-v1',Hash:'b9d4e1…8f2a'}},
+      {dot:'tl-dot-teal',icon:'#085041',step:'Étape 3',title:'Constat de sortie client',meta:'Martin D. · 11/04 · 10h52',chips:[['Validé','chip-teal']],expand:{Méthode:'Compte · session',Zones:'6 / 6'}},
+      {dot:'tl-dot-red',icon:'#712B13',step:'Étape 4',title:'Contrôle post-départ',meta:'Marie F. · 11/04 · 11h34',chips:[['Incident ouvert','chip-red']],expand:{Type:'Intervention technique',Gravité:'Mineure',Note:'Robinet lavabo SdB'}},
+    ].map((tl,idx)=>`<div class="tl-item">
+      <div class="tl-left">
+        <div class="tl-dot ${tl.dot}"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="${tl.icon}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l3 3 6-6"/></svg></div>
+        <div class="tl-line"></div>
+      </div>
+      <div class="tl-right">
+        <div class="tl-step-lbl">${tl.step}</div>
+        <div class="tl-title">${tl.title}</div>
+        <div class="tl-meta">${tl.meta}</div>
+        <div class="tl-chips">${tl.chips.map(([lbl,cls])=>`<span class="chip ${cls}">${lbl}</span>`).join('')}</div>
+        <div class="tl-expand-btn" onclick="toggleExpand(this)">Détails techniques ↓</div>
+        <div class="tl-expand-body">${Object.entries(tl.expand).map(([k,v])=>`<div class="tl-expand-row"><span class="tl-expand-key">${k}</span><span class="tl-expand-val">${v}</span></div>`).join('')}</div>
+      </div>
+    </div>`).join('')}
+  </div></div>`:''
+
+  const ACTS=`<div class="block"><div class="bh"><div class="bh-label">Actions</div></div>
+    <div class="srow" onclick="alert('Export PDF disponible en production')"><div class="srow-top"><div class="srow-name" style="color:#085041">Exporter le dossier complet (PDF)</div><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#085041" stroke-width="1.3" stroke-linecap="round"><path d="M12 8v3.5a.5.5 0 01-.5.5h-9A.5.5 0 012 11.5V8"/><path d="M7 2v7M4.5 6.5L7 9l2.5-2.5"/></svg></div><div class="srow-who">Constats + photos + audit trail</div></div>
+    ${id==='jasmin'?`<div class="srow" onclick="go('s-post')"><div class="srow-top"><div class="srow-name">Contrôle post-départ</div><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--color-text-secondary)" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3.5l2 2"/></svg></div><div class="srow-who">Démarrer le contrôle · Suite Jasmin</div></div>
+    <div class="srow" onclick="go('s-incident')"><div class="srow-top"><div class="srow-name" style="color:#712B13">Ouvrir un dossier incident</div><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#712B13" stroke-width="1.3" stroke-linecap="round"><path d="M7 2L13 12H1L7 2z"/><line x1="7" y1="5.5" x2="7" y2="8.5"/><circle cx="7" cy="10" r=".5" fill="#712B13"/></svg></div><div class="srow-who">Signaler un écart ou une dégradation</div></div>`
+    :`<div class="srow" onclick="openSuite('${id}')"><div class="srow-top"><div class="srow-name">Démarrer le constat d'entrée</div><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--color-text-secondary)" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3.5l2 2"/></svg></div><div class="srow-who">Checklist zone par zone · photos obligatoires</div></div>`}
+  </div>`
+
+  document.getElementById('stay-body').innerHTML=INFO+TL+ACTS
+  go('s-stay')
+}
+
+function toggleExpand(btn){const body=btn.nextElementSibling;const open=body.style.display==='block';body.style.display=open?'none':'block';btn.textContent=open?'Détails techniques ↓':'Masquer ↑'}
+</script>
